@@ -1,5 +1,14 @@
 # PulseOps
 
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-Backend-343434?style=for-the-badge&logo=flask&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-663399?style=for-the-badge&logo=css&logoColor=white)
+![psutil](https://img.shields.io/badge/psutil-System%20Metrics-36A58B?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Backend%20Tests-8-2EAE79?style=for-the-badge)
+
 **Real-time system health and performance monitoring platform.**
 
 PulseOps monitors the computer it runs on, turns resource measurements into an interactive dashboard, records threshold incidents, and helps users identify demanding processes. It runs locally without Docker, WSL, a separate database server, or paid APIs.
