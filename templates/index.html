@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseOps | System Health</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script defer src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="#overview"><span class="mark" aria-hidden="true">P</span><span>PulseOps<small>by Palak Jain</small></span></a>
+ <nav aria-label="Dashboard navigation"><a href="#overview">Overview</a><a href="#process-panel">Processes</a><a href="#incident-panel">Incidents</a><a href="#settings-panel">Settings</a></nav>
+ <div class="header-actions"><span class="live" id="connection" role="status"><i></i> Connecting</span><button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">◐ <span id="theme-label">Dark</span></button></div>
+</header>
+<main id="overview">
+ <section class="intro">
+  <div><h1>System overview</h1><p id="device">Collecting local system metrics…</p></div>
+  <div class="actions"><button class="btn ghost" id="pause" type="button" aria-pressed="false">Pause live view</button><a class="btn" href="/api/report.csv" download>Download report</a></div>
+ </section>
+ <section id="notice" class="notice" role="status">Waiting for the first real sample.</section>
+ <section class="metrics" aria-label="Resource usage">
+  <article class="metric"><div class="label">CPU usage <span class="metric-icon" aria-hidden="true">◉</span></div><div id="cpu" class="value">—</div><div class="track"><div id="cpu-bar"></div></div><small id="cpu-detail">Alert threshold: 90%</small></article>
+  <article class="metric"><div class="label">Memory usage <span class="metric-icon mint" aria-hidden="true">▤</span></div><div id="memory" class="value">—</div><div class="track"><div id="memory-bar"></div></div><small id="memory-detail">Installed memory</small></article>
+  <article class="metric"><div class="label">Disk usage <span class="metric-icon blue" aria-hidden="true">◫</span></div><div id="disk" class="value">—</div><div class="track"><div id="disk-bar"></div></div><small id="disk-detail">Free storage</small></article>
+  <article class="metric"><div class="label">Battery charge <span class="metric-icon rose" aria-hidden="true">ϟ</span></div><div id="battery" class="value">—</div><div class="track"><div id="battery-bar"></div></div><small id="battery-detail">Battery readings, if supported</small></article>
+ </section>
+ <section class="insights">
+  <article class="score"><div><div class="label">Resource headroom</div><div class="score-value"><strong id="score">—</strong><span> / 100</span></div><small>Weighted unused capacity, not hardware health</small></div><div class="score-ring" id="score-ring" aria-hidden="true"><span id="score-symbol">—</span></div></article>
+  <article class="recommendations"><h2>Recommendations</h2><ul id="tips"><li>Waiting for a sample.</li></ul><a class="text-link" href="#process-panel">Explore running processes →</a></article>
+ </section>
+ <section class="secondary">
+  <article class="chart-card">
+   <div class="section-head"><div><h2>Resource trends</h2><p id="chart-subtitle">Last 10 minutes</p></div><div class="segments" role="group" aria-label="Chart time range"><button type="button" data-range="1" aria-pressed="false">1m</button><button type="button" data-range="5" aria-pressed="false">5m</button><button type="button" data-range="10" aria-pressed="true">10m</button></div></div>
+   <div class="legend" role="group" aria-label="Visible chart metrics"><button type="button" data-series="cpu" aria-pressed="true"><i class="purple"></i>CPU</button><button type="button" data-series="memory" aria-pressed="true"><i class="green"></i>Memory</button><button type="button" data-series="disk" aria-pressed="false"><i class="blue-dot"></i>Disk</button></div>
+   <div class="chart-wrap"><canvas id="trend" role="img" aria-label="Interactive resource usage chart; use the sample slider to inspect values"></canvas><div id="chart-tooltip" class="chart-tooltip" hidden></div></div>
+   <div class="chart-detail"><label for="sample-slider">Inspect sample</label><input id="sample-slider" type="range" min="0" max="0" value="0" disabled><div id="sample-detail" aria-live="polite">Waiting for data.</div></div>
+  </article>
+  <article class="system-card"><h2>Device performance</h2><div class="stat"><span>Network download</span><strong id="download">—</strong></div><div class="stat"><span>Network upload</span><strong id="upload">—</strong></div><div class="stat"><span>System uptime</span><strong id="uptime">—</strong></div><div class="stat"><span>Sample interval</span><strong>5 sec</strong></div><p class="hint">Network readings reflect aggregate interface traffic, not internet speed.</p><div class="last-reading" id="updated">Awaiting sample</div></article>
+ </section>
+ <section class="panel process-card" id="process-panel">
+  <div class="section-head"><div><h2>Process explorer</h2><p id="process-count">Processes visible to the current user</p></div><div class="controls"><input id="process-search" type="search" placeholder="Search name or PID" aria-label="Search processes"><label class="filter">Sort by <select id="process-sort"><option value="rss_mb">Memory</option><option value="cpu">CPU</option><option value="name">Name</option></select></label><label class="filter">Show <select id="process-limit"><option value="10">10</option><option value="25">25</option><option value="all">All</option></select></label></div></div><div class="table-wrap"><table><thead><tr><th>Process</th><th>PID</th><th>CPU share</th><th>Resident memory</th></tr></thead><tbody id="processes"><tr><td colspan="4">Collecting process readings…</td></tr></tbody></table></div><p class="hint">CPU is normalized across logical cores. No processes are stopped automatically.</p>
+ </section>
+ <section class="panel" id="incident-panel">
+  <div class="section-head"><div><h2>Threshold incidents</h2><p>Recent resource usage warnings and recoveries</p></div><div class="controls"><span class="pill" id="active">0 active</span><select id="incident-status" aria-label="Filter incidents by status"><option value="all">All statuses</option><option value="open">Open</option><option value="resolved">Resolved</option></select><select id="incident-metric" aria-label="Filter incidents by metric"><option value="all">All metrics</option><option value="cpu">CPU</option><option value="memory">Memory</option><option value="disk">Disk</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Metric</th><th>Status</th><th>Peak</th><th>Started</th><th>Resolved</th></tr></thead><tbody id="events"><tr><td colspan="5">No samples yet.</td></tr></tbody></table></div>
+ </section>
+ <section class="panel settings-card" id="settings-panel"><div class="section-head"><div><h2>Alert settings</h2><p>Changes apply from the next sample.</p></div></div><form id="settings-form"><div class="settings-fields"><label>CPU (%)<input id="setting-cpu" type="number" min="1" max="100" step="1" required value="90"></label><label>Memory (%)<input id="setting-memory" type="number" min="1" max="100" step="1" required value="85"></label><label>Disk (%)<input id="setting-disk" type="number" min="1" max="100" step="1" required value="90"></label></div><div class="settings-actions"><button class="btn" type="submit">Save thresholds</button><button class="btn ghost" id="reset" type="button">Reset defaults</button><span class="muted" id="settings-message" role="status"></span></div></form></section>
+ <footer><span>PulseOps · Local monitoring only</span><span>Designed &amp; developed by <strong>Palak Jain</strong></span></footer>
+</main>
+</body>
+</html>
